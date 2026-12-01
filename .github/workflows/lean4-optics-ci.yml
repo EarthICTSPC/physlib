@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: lean4-optics-ci-\${{ github.ref }}
+  group: lean4-optics-ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
