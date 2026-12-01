@@ -1,0 +1,99 @@
+name: Lean 4 Optics CI
+
+on:
+  push:
+    branches:
+      - ci/lean4-optics-verification
+  pull_request:
+    branches:
+      - eis-optics-interference-001
+  workflow_dispatch:
+
+concurrency:
+  group: lean4-optics-ci-\${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build PhyslibAlpha and audit optics declarations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Record source provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-evidence
+          git rev-parse HEAD | tee ci-evidence/commit_sha.txt
+          cat lean-toolchain | tee ci-evidence/lean-toolchain.txt
+          grep -nE 'name = "mathlib"|rev = ' lakefile.toml | head -20 | tee ci-evidence/mathlib-pin.txt
+
+      - name: Install Lean and restore Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: true
+          use-github-cache: false
+
+      - name: Build PhyslibAlpha
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build PhyslibAlpha 2>&1 | tee ci-evidence/lake-build.log
+
+      - name: Reject sorry/admit in optics source
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET="PhyslibAlpha/Optics/Interference.lean"
+          test -f "$TARGET"
+          if grep -nE '(^|[^[:alnum:]_])(sorry|admit)([^[:alnum:]_]|$)' "$TARGET" > ci-evidence/sorry-gate.log; then
+            echo "::error::sorry/admit token found in $TARGET"
+            cat ci-evidence/sorry-gate.log
+            exit 1
+          else
+            echo "PASS: no sorry/admit token in $TARGET" | tee ci-evidence/sorry-gate.log
+          fi
+
+      - name: Axiom audit of checked interference theorems
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > ci-evidence/Audit.lean <<'LEAN'
+          import PhyslibAlpha.Optics.Interference
+
+          #print axioms Optics.normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm
+          #print axioms Optics.opticalCrossTerm_comm
+          #print axioms Optics.abs_opticalCrossTerm_le_norm_mul_norm
+          LEAN
+          set +e
+          lake env lean ci-evidence/Audit.lean > ci-evidence/axioms.log 2>&1
+          rc=$?
+          set -e
+          cat ci-evidence/axioms.log
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::Axiom audit Lean process failed with exit code $rc"
+            exit "$rc"
+          fi
+          if grep -qE 'sorryAx|unknown (constant|identifier)' ci-evidence/axioms.log; then
+            echo "::error::Axiom audit found sorryAx or unresolved declarations"
+            exit 1
+          fi
+          echo "PASS: audited declarations compiled; no sorryAx reported" | tee -a ci-evidence/axioms.log
+
+      - name: Upload Lean evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean4-optics-evidence
+          path: ci-evidence/
+          if-no-files-found: warn
+          retention-days: 90
