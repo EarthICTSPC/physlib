@@ -63,6 +63,12 @@ jobs:
             echo "PASS: no sorry/admit token in $TARGET" | tee ci-evidence/sorry-gate.log
           fi
 
+      - name: Build audited optics module
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build PhyslibAlpha.Optics.Interference
+
       - name: Axiom audit of checked interference theorems
         shell: bash
         run: |
