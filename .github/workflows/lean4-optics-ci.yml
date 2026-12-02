@@ -115,7 +115,7 @@ jobs:
           }
 
           log = Path("ci-evidence/axioms.log").read_text()
-          pattern = re.compile(r"^'([^']+)' depends on axioms: \\[(.*)\\]$")
+          pattern = re.compile(r"^'([^']+)' depends on axioms: \[(.*)\]$")
           actual = {}
           for line in log.splitlines():
               match = pattern.match(line.strip())
