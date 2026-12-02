@@ -25,10 +25,10 @@ namespace Optics
 
 /-- The real cross-term between two complex field amplitudes.
 
-It is the real inner product `⟪b, a⟫_ℝ`, equivalently
-`Re (a * conj b)`. -/
+It is the real part of the product of the first field and the conjugate
+of the second field. -/
 noncomputable def opticalCrossTerm (a b : ℂ) : ℝ :=
-  ⟪b, a⟫_ℝ
+  (a * star b).re
 
 /-- The squared magnitude of a superposition of two complex fields equals
 the sum of their individual squared magnitudes plus twice the optical
@@ -44,14 +44,16 @@ theorem normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm
 /-- The optical cross-term is symmetric in its two field amplitudes. -/
 theorem opticalCrossTerm_comm (a b : ℂ) :
     opticalCrossTerm a b = opticalCrossTerm b a := by
-  unfold opticalCrossTerm
-  exact real_inner_comm a b
+  simp [opticalCrossTerm, Complex.mul_re]
+  ring
 
 /-- The magnitude of the optical cross-term is bounded by the product
 of the field norms. -/
 theorem abs_opticalCrossTerm_le_norm_mul_norm (a b : ℂ) :
     |opticalCrossTerm a b| ≤ ‖a‖ * ‖b‖ := by
-  unfold opticalCrossTerm
-  simpa [mul_comm] using (abs_real_inner_le_norm b a)
+  calc
+    |opticalCrossTerm a b| = |(a * star b).re| := rfl
+    _ ≤ ‖a * star b‖ := Complex.abs_re_le_norm _
+    _ = ‖a‖ * ‖b‖ := by simp
 
 end Optics
