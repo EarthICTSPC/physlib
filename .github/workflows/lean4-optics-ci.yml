@@ -115,15 +115,15 @@ jobs:
           }
 
           log = Path("ci-evidence/axioms.log").read_text()
-          pattern = re.compile(r"^'([^']+)' depends on axioms: \[(.*)\]$")
+          # Lean may wrap a declaration's axiom list across multiple lines.
+          # Parse from each declaration header through its closing bracket.
+          pattern = re.compile(r"(?ms)^'([^']+)' depends on axioms: \[(.*?)\]")
           actual = {}
-          for line in log.splitlines():
-              match = pattern.match(line.strip())
-              if match:
-                  name, raw_axioms = match.groups()
-                  actual[name] = {
-                      item.strip() for item in raw_axioms.split(",") if item.strip()
-                  }
+          for match in pattern.finditer(log):
+              name, raw_axioms = match.groups()
+              actual[name] = {
+                  item.strip() for item in raw_axioms.split(",") if item.strip()
+              }
 
           failures = []
           for name, allowed in expected.items():
