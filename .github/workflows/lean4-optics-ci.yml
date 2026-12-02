@@ -93,6 +93,59 @@ jobs:
             echo "::error::Axiom audit found sorryAx or unresolved declarations"
             exit 1
           fi
+
+          # Treat the axiom dependencies as an explicit, reviewable contract.
+          # These are the expected Lean/Mathlib foundational axioms for the
+          # three audited declarations; any added or removed dependency fails CI.
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          expected = {
+              "Optics.normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm": {
+                  "propext", "Classical.choice", "Quot.sound"
+              },
+              "Optics.opticalCrossTerm_comm": {
+                  "propext", "Classical.choice", "Quot.sound"
+              },
+              "Optics.abs_opticalCrossTerm_le_norm_mul_norm": {
+                  "propext", "Classical.choice", "Quot.sound"
+              },
+          }
+
+          log = Path("ci-evidence/axioms.log").read_text()
+          pattern = re.compile(r"^'([^']+)' depends on axioms: \\[(.*)\\]$")
+          actual = {}
+          for line in log.splitlines():
+              match = pattern.match(line.strip())
+              if match:
+                  name, raw_axioms = match.groups()
+                  actual[name] = {
+                      item.strip() for item in raw_axioms.split(",") if item.strip()
+                  }
+
+          failures = []
+          for name, allowed in expected.items():
+              observed = actual.get(name)
+              if observed is None:
+                  failures.append(f"missing axiom report for {name}")
+              elif observed != allowed:
+                  failures.append(
+                      f"{name}: expected {sorted(allowed)}, observed {sorted(observed)}"
+                  )
+
+          unexpected = set(actual) - set(expected)
+          if unexpected:
+              failures.append(f"unexpected audited declarations: {sorted(unexpected)}")
+
+          if failures:
+              for failure in failures:
+                  print(f"::error::{failure}")
+              sys.exit(1)
+
+          print("PASS: all audited declarations have exactly the approved axiom dependencies")
+          PY
           echo "PASS: audited declarations compiled; no sorryAx reported" | tee -a ci-evidence/axioms.log
 
       - name: Upload Lean evidence
