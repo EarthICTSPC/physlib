@@ -408,6 +408,7 @@ public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.ContinuousMonoid
 public import PhyslibAlpha.Mathematics.TauCeti.Topology.Algebra.PontryaginDual
 public import PhyslibAlpha.Mathematics.TensorProductComm
 public import PhyslibAlpha.Optics.Interference
+public import PhyslibAlpha.Optics.RealComplexLift
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.GeorgiGlashow.StandardModelHom
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.ChargeBalance
 public import PhyslibAlpha.Particles.BeyondTheStandardModel.TwoHDM.EffectivePotential
