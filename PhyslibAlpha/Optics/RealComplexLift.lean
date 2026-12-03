@@ -117,8 +117,9 @@ lemma diagonalUnitaryLift_isUnitary {ι : Type*} [Fintype ι]
   ext i j
   by_cases hij : i = j
   · subst j
+    rw [Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq]
     exact unitaryLiftEntry_star_mul_self (r i) (s i) (h i)
-  · simp [hij]
+  · rw [Matrix.diagonal_apply_ne _ hij, Matrix.diagonal_apply_ne _ hij]
 
 /-- The square-root construction produces a diagonal unitary matrix whenever
 each normalized real component lies in [0, 1]. -/
