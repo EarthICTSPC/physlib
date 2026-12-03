@@ -5,17 +5,6 @@ Authors: Earth ICT, SPC
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Data.Matrix.Mul
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import Mathlib.LinearAlgebra.Matrix.Defs
-
-@[expose] public section
-
-open scoped Matrix
-
-namespace PhyslibAlpha.Optics
-
 /-!
 # Optics.RealComplexLift
 Core algebra for a diagonal real-to-complex unitary lift.
@@ -48,6 +37,19 @@ network realizes the resulting unitary matrix.
 * EIS-PHOTONIC-LINEAGE-001
 * EIS-REAL-COMPLEX-LIFT-001
 -/
+
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Defs
+
+@[expose] public section
+
+open scoped Matrix
+
+namespace PhyslibAlpha.Optics
+
+
 
 /-!
 ## A. Scalar unitary completion
