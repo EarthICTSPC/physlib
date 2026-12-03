@@ -114,9 +114,11 @@ lemma diagonalUnitaryLift_isUnitary {ι : Type*} [Fintype ι]
     (diagonalUnitaryLift r s)ᴴ * diagonalUnitaryLift r s = 1 := by
   rw [diagonalUnitaryLift, Matrix.diagonal_conjTranspose,
     Matrix.diagonal_mul_diagonal]
-  ext i
-  simpa [unitaryLiftEntry_star_mul_self] using
-    unitaryLiftEntry_star_mul_self (r i) (s i) (h i)
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    simp [unitaryLiftEntry_star_mul_self, h]
+  · simp [hij]
 
 /-- The square-root construction produces a diagonal unitary matrix whenever
 each normalized real component lies in [0, 1]. -/
