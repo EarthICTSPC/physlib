@@ -3,8 +3,6 @@ Copyright (c) 2026 Earth ICT, SPC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Earth ICT, SPC
 -/
-module
-
 /-!
 # Optics.RealComplexLift
 Core algebra for a diagonal real-to-complex unitary lift.
@@ -37,6 +35,10 @@ network realizes the resulting unitary matrix.
 * EIS-PHOTONIC-LINEAGE-001
 * EIS-REAL-COMPLEX-LIFT-001
 -/
+
+module
+
+
 
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.Matrix.Mul
