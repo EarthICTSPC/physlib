@@ -71,9 +71,9 @@ lemma unitaryLiftEntry_star_mul_self (r s : ℝ)
     (h : r ^ 2 + s ^ 2 = 1) :
     star (unitaryLiftEntry r s) * unitaryLiftEntry r s = 1 := by
   apply Complex.ext
-  · simp [unitaryLiftEntry, Complex.mul_re, Complex.mul_im]
+  · simp [unitaryLiftEntry, Complex.mul_re]
     nlinarith [h]
-  · simp [unitaryLiftEntry, Complex.mul_re, Complex.mul_im]
+  · simp [unitaryLiftEntry, Complex.mul_im]
     ring
 
 /-- The squared complex norm of a unitary-lift entry is one. -/
@@ -163,7 +163,6 @@ lemma scaled_diagonalUnitaryLift_mulVec_re {ι : Type*} [Fintype ι]
       (fun j => (x j : ℂ))) i).re = σ i * x i := by
   rw [diagonalUnitaryLift_mulVec_re, hr i]
   field_simp
-  <;> ring
 
 /-!
 ## D. Explicit SVD witness
@@ -174,8 +173,11 @@ This structure records an SVD witness supplied by the caller; it does not
 assert existence of such a witness. -/
 structure RealSVDWitness {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℝ) where
+  /-- Left orthogonal factor in the real SVD witness. -/
   left : Matrix ι ι ℝ
+  /-- Nonnegative diagonal singular-value data. -/
   singularValues : ι → ℝ
+  /-- Right orthogonal factor in the real SVD witness. -/
   right : Matrix ι ι ℝ
   left_transpose_mul_left : leftᵀ * left = 1
   left_mul_left_transpose : left * leftᵀ = 1
