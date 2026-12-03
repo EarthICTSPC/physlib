@@ -34,6 +34,7 @@ network realizes the resulting unitary matrix.
 - A. Scalar unitary completion
 - B. Diagonal unitary lift
 - C. Real-part recovery
+- D. Explicit SVD witness
 
 ## iv. References
 
@@ -147,5 +148,25 @@ lemma scaled_diagonalUnitaryLift_mulVec_re {ι : Type*} [Fintype ι]
   rw [diagonalUnitaryLift_mulVec_re, hr i]
   field_simp
   <;> ring
+
+/-!
+## D. Explicit SVD witness
+-/
+
+/-- Explicit real singular-value-decomposition data for a square matrix.
+This structure records an SVD witness supplied by the caller; it does not
+assert existence of such a witness. -/
+structure RealSVDWitness {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M : Matrix ι ι ℝ) where
+  left : Matrix ι ι ℝ
+  singularValues : ι → ℝ
+  right : Matrix ι ι ℝ
+  left_transpose_mul_left : leftᵀ * left = 1
+  left_mul_left_transpose : left * leftᵀ = 1
+  right_transpose_mul_right : rightᵀ * right = 1
+  right_mul_right_transpose : right * rightᵀ = 1
+  singularValues_nonneg : ∀ i, 0 ≤ singularValues i
+  reconstruction :
+    M = left * Matrix.diagonal singularValues * rightᵀ
 
 end PhyslibAlpha.Optics
