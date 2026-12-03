@@ -117,7 +117,7 @@ lemma diagonalUnitaryLift_isUnitary {ι : Type*} [Fintype ι]
   ext i j
   by_cases hij : i = j
   · subst j
-    simp [unitaryLiftEntry_star_mul_self, h]
+    exact unitaryLiftEntry_star_mul_self (r i) (s i) (h i)
   · simp [hij]
 
 /-- The square-root construction produces a diagonal unitary matrix whenever
