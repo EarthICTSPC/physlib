@@ -141,7 +141,7 @@ This is the diagonal singular-value case of the real-part recovery identity. -/
 lemma scaled_diagonalUnitaryLift_mulVec_re {ι : Type*} [Fintype ι]
     [DecidableEq ι] (σ x : ι → ℝ) (α : ℝ) (hα : α ≠ 0)
     (r s : ι → ℝ) (hr : ∀ i, r i = σ i / α)
-    (hunit : ∀ i, r i ^ 2 + s i ^ 2 = 1) (i : ι) :
+    (i : ι) :
     α * ((diagonalUnitaryLift r s *ᵥ
       (fun j => (x j : ℂ))) i).re = σ i * x i := by
   rw [diagonalUnitaryLift_mulVec_re, hr i]
